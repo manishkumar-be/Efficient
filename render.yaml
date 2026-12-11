@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: animal-classifier
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: UNKNOWN_THRESHOLD
+        value: "0.50"
+      - key: KNOWN_THRESHOLD
+        value: "0.80"
