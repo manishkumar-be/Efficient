@@ -9,229 +9,219 @@
     --bg: #f4f1ea;
     --card: #fffdf8;
     --ink: #1f2a24;
-    --muted: #65705f;
+    --muted: #66705f;
     --line: #ddd6c6;
     --accent: #2f6b4f;
-    --accent-ink: #ffffff;
-    --known: #2f6b4f;
-    --known-bg: #e5f1ea;
-    --uncertain: #9a6a10;
-    --uncertain-bg: #fbf0d9;
-    --unknown: #8a3b32;
-    --unknown-bg: #f7e3df;
+    --known: #2f6b4f;   --known-bg: #e5f1ea;
+    --unknown: #8a3b32; --unknown-bg: #f7e3df;
+    --low: #9a6a10;     --low-bg: #fbf0d9;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    display: flex;
-    justify-content: center;
+    margin: 0; min-height: 100vh;
+    display: flex; align-items: flex-start; justify-content: center;
     padding: 40px 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink);
   }
-  .container {
-    width: 100%;
-    max-width: 640px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 32px;
-    box-shadow: 0 8px 30px rgba(31, 42, 36, 0.06);
+  .card {
+    width: 100%; max-width: 560px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 32px; box-shadow: 0 8px 30px rgba(31, 42, 36, .06);
   }
-  h1 { margin: 0 0 6px; font-size: 1.8rem; letter-spacing: -0.02em; }
-  .subtitle { margin: 0 0 6px; color: var(--muted); line-height: 1.5; }
-  .classes { margin: 0 0 24px; color: var(--muted); font-size: 0.9rem; }
-  .classes span {
-    display: inline-block; margin: 4px 4px 0 0; padding: 2px 10px;
-    border: 1px solid var(--line); border-radius: 999px; background: #fff;
-  }
-  .upload-box {
-    display: block;
-    border: 2px dashed var(--line);
-    border-radius: 12px;
-    padding: 28px 16px;
-    text-align: center;
-    cursor: pointer;
+  h1 { margin: 0 0 6px; font-size: 1.75rem; letter-spacing: -.02em; }
+  .subtitle { margin: 0 0 24px; color: var(--muted); line-height: 1.5; }
+
+  #fileInput { display: none; }
+  .upload {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 220px; padding: 16px;
+    border: 2px dashed var(--line); border-radius: 12px; cursor: pointer;
+    text-align: center; color: var(--muted); overflow: hidden;
     transition: border-color .15s, background .15s;
   }
-  .upload-box:hover, .upload-box.dragover { border-color: var(--accent); background: #f1f6f2; }
-  .upload-icon { font-size: 2rem; }
-  .upload-box h3 { margin: 8px 0 4px; }
-  .upload-box p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-  #imageInput { display: none; }
-  #preview {
-    display: none; width: 100%; max-height: 360px; object-fit: contain;
-    margin-top: 18px; border-radius: 12px; background: #eee9dd;
-  }
+  .upload:hover, .upload.drag { border-color: var(--accent); background: #f1f6f2; }
+  .upload .icon { font-size: 2rem; }
+  .upload strong { color: var(--ink); margin-top: 8px; }
+  .upload small { margin-top: 4px; }
+  #preview { display: none; max-width: 100%; max-height: 320px; border-radius: 8px; object-fit: contain; }
+  .upload.has-image { border-style: solid; padding: 8px; }
+  .upload.has-image .hint { display: none; }
+  .upload.has-image #preview { display: block; }
+  #fileName { margin: 8px 0 0; font-size: .85rem; color: var(--muted); text-align: center; min-height: 1.2em; }
+
+  .buttons { display: flex; gap: 10px; margin-top: 16px; }
   button {
-    width: 100%; margin-top: 18px; padding: 14px; border: 0; border-radius: 10px;
-    background: var(--accent); color: var(--accent-ink);
-    font-size: 1rem; font-weight: 600; cursor: pointer;
+    flex: 1; padding: 13px; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   }
+  #chooseBtn { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  #predictBtn { background: var(--accent); color: #fff; border: 0; }
   button:disabled { opacity: .45; cursor: not-allowed; }
-  .error { color: var(--unknown); min-height: 1.2em; margin: 12px 0 0; }
-  #result { display: none; margin-top: 20px; border-radius: 12px; padding: 20px; border: 1px solid; }
-  #result.known { background: var(--known-bg); border-color: var(--known); }
-  #result.uncertain { background: var(--uncertain-bg); border-color: var(--uncertain); }
-  #result.unknown { background: var(--unknown-bg); border-color: var(--unknown); }
-  .badge {
-    display: inline-block; font-size: .75rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; color: #fff;
+  .spinner {
+    display: none; width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+    animation: spin .8s linear infinite;
   }
-  .known .badge { background: var(--known); }
-  .uncertain .badge { background: var(--uncertain); }
-  .unknown .badge { background: var(--unknown); }
-  .result-title { font-size: 1.6rem; font-weight: 700; margin: 10px 0 4px; }
-  #resultMessage { margin: 0 0 14px; color: var(--muted); }
-  .details p { margin: 4px 0; }
-  .top-predictions { margin-top: 14px; }
-  .bar-row { display: grid; grid-template-columns: 90px 1fr 60px; gap: 10px; align-items: center; margin-top: 8px; font-size: .95rem; }
-  .bar { height: 10px; background: rgba(0,0,0,.08); border-radius: 999px; overflow: hidden; }
-  .bar > div { height: 100%; background: var(--ink); opacity: .75; border-radius: 999px; }
-  .bar-row .pct { text-align: right; font-variant-numeric: tabular-nums; }
-  .footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .85rem; }
-  @media (max-width: 480px) { .container { padding: 22px; } }
+  #predictBtn.loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error {
+    display: none; margin-top: 16px; padding: 12px 14px; border-radius: 10px;
+    background: var(--unknown-bg); color: var(--unknown); line-height: 1.45;
+  }
+
+  #result { display: none; margin-top: 20px; padding: 20px; border-radius: 12px; border: 1px solid; }
+  #result.known   { background: var(--known-bg);   border-color: var(--known); }
+  #result.unknown { background: var(--unknown-bg); border-color: var(--unknown); }
+  #result.uncertain { background: var(--low-bg);   border-color: var(--low); }
+  .tag { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .known .tag { color: var(--known); }
+  .unknown .tag { color: var(--unknown); }
+  .uncertain .tag { color: var(--low); }
+  #label { margin: 6px 0 4px; font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+  #message { margin: 0 0 14px; color: var(--muted); }
+  .conf-row { display: flex; justify-content: space-between; font-size: .95rem; margin-bottom: 6px; }
+  .bar { height: 10px; border-radius: 999px; background: rgba(0,0,0,.08); overflow: hidden; }
+  .bar > div { height: 100%; width: 0; border-radius: 999px; transition: width .4s ease; }
+  .known .bar > div { background: var(--known); }
+  .unknown .bar > div { background: var(--unknown); }
+  .uncertain .bar > div { background: var(--low); }
+
+  footer { margin-top: 24px; text-align: center; font-size: .8rem; color: var(--muted); }
+  @media (max-width: 480px) { .card { padding: 22px; } h1 { font-size: 1.5rem; } }
 </style>
 </head>
 <body>
-<main class="container">
+<main class="card">
   <h1>AI Animal Classifier</h1>
-  <p class="subtitle">
-    Upload an image to identify supported animals or detect an unfamiliar image using EfficientNetB2.
-  </p>
-  <p class="classes">Supported:
-    <span>Cat</span><span>Chicken</span><span>Cow</span><span>Dog</span><span>Elephant</span><span>Horse</span><span>Sheep</span>
-  </p>
+  <p class="subtitle">Upload a photo of a cat, chicken, cow, dog, elephant, horse or sheep and the model will identify it.</p>
 
-  <label class="upload-box" for="imageInput" id="dropZone">
-    <div class="upload-icon">📷</div>
-    <h3>Upload an image</h3>
-    <p>Click or drag a JPG, PNG or WEBP here (max 10 MB)</p>
+  <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+  <label for="fileInput" class="upload" id="dropZone">
+    <span class="hint icon">📷</span>
+    <strong class="hint">Click to upload an image</strong>
+    <small class="hint">or drag it here · JPG, PNG, WEBP · max 10 MB</small>
+    <img id="preview" alt="Uploaded image preview">
   </label>
+  <p id="fileName"></p>
 
-  <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
-  <img id="preview" alt="Selected image preview">
-  <button id="predictButton" disabled>Predict Image</button>
-  <p id="error" class="error"></p>
-
-  <div id="result">
-    <span class="badge" id="badge"></span>
-    <div class="result-title" id="resultTitle"></div>
-    <p id="resultMessage"></p>
-    <div class="details">
-      <p><strong>Predicted class:</strong> <span id="label"></span></p>
-      <p><strong>Confidence:</strong> <span id="confidence"></span>%</p>
-      <p><strong>Unknown score:</strong> <span id="unknownScore"></span>%</p>
-    </div>
-    <div class="top-predictions">
-      <strong>Top predictions:</strong>
-      <div id="topPredictions"></div>
-    </div>
+  <div class="buttons">
+    <button id="chooseBtn" type="button">Upload Image</button>
+    <button id="predictBtn" type="button" disabled>
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="predictText">Predict</span>
+    </button>
   </div>
 
-  <div class="footer">Powered by TensorFlow and EfficientNetB2</div>
+  <div id="error" class="error" role="alert"></div>
+
+  <div id="result" aria-live="polite">
+    <div class="tag" id="tag"></div>
+    <div id="label"></div>
+    <p id="message"></p>
+    <div class="conf-row"><span>Confidence</span><strong id="confidence"></strong></div>
+    <div class="bar"><div id="confBar"></div></div>
+  </div>
+
+  <footer>EfficientNetB2 · FastAPI · CPU inference</footer>
 </main>
 
 <script>
-  // Same-origin by default (FastAPI serves this page). If you host the
-  // frontend separately, set this to your backend URL, e.g. "https://xyz.onrender.com".
+  // Empty = same server that serves this page. Set a full URL only if the
+  // frontend is hosted somewhere else.
   const API_BASE = "";
-
   const MAX_BYTES = 10 * 1024 * 1024;
-  const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
-  const BADGES = { known: "Known Animal", uncertain: "Need Human Review", unknown: "Unfamiliar Image" };
+  const TYPES = ["image/jpeg", "image/png", "image/webp"];
+  const EXTS = [".jpg", ".jpeg", ".png", ".webp"];
+  const TAGS = { known: "Known animal", unknown: "Not recognized", uncertain: "Low confidence" };
 
-  const input = document.getElementById("imageInput");
+  const fileInput = document.getElementById("fileInput");
   const dropZone = document.getElementById("dropZone");
   const preview = document.getElementById("preview");
-  const button = document.getElementById("predictButton");
-  const errorEl = document.getElementById("error");
+  const fileName = document.getElementById("fileName");
+  const chooseBtn = document.getElementById("chooseBtn");
+  const predictBtn = document.getElementById("predictBtn");
+  const predictText = document.getElementById("predictText");
+  const errorBox = document.getElementById("error");
   const result = document.getElementById("result");
-  let selectedFile = null;
 
-  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  let file = null;
+  let previewUrl = null;
 
-  function selectFile(file) {
-    errorEl.textContent = "";
+  function showError(msg) { errorBox.textContent = msg; errorBox.style.display = "block"; }
+  function hideError() { errorBox.style.display = "none"; }
+
+  function pick(f) {
+    hideError();
     result.style.display = "none";
-    if (!file) return;
-    if (!ALLOWED.includes(file.type)) {
-      errorEl.textContent = "Please choose a JPG, PNG or WEBP image.";
-      return;
-    }
-    if (file.size > MAX_BYTES) {
-      errorEl.textContent = "Image must be smaller than 10 MB.";
-      return;
-    }
-    selectedFile = file;
-    preview.src = URL.createObjectURL(file);
-    preview.style.display = "block";
-    button.disabled = false;
+    if (!f) return;
+    const ext = (f.name.match(/\.[^.]+$/) || [""])[0].toLowerCase();
+    if (!TYPES.includes(f.type) && !EXTS.includes(ext)) return showError("Please choose a JPG, JPEG, PNG or WEBP image.");
+    if (f.size > MAX_BYTES) return showError("Image must be smaller than 10 MB.");
+    file = f;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(f);
+    preview.src = previewUrl;
+    dropZone.classList.add("has-image");
+    fileName.textContent = f.name;
+    predictBtn.disabled = false;
   }
 
-  input.addEventListener("change", () => selectFile(input.files[0]));
+  chooseBtn.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => pick(fileInput.files[0]));
+  ["dragenter", "dragover"].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.remove("drag"); }));
+  dropZone.addEventListener("drop", ev => pick(ev.dataTransfer.files[0]));
 
-  ["dragenter", "dragover"].forEach(ev => dropZone.addEventListener(ev, e => {
-    e.preventDefault(); dropZone.classList.add("dragover");
-  }));
-  ["dragleave", "drop"].forEach(ev => dropZone.addEventListener(ev, e => {
-    e.preventDefault(); dropZone.classList.remove("dragover");
-  }));
-  dropZone.addEventListener("drop", e => selectFile(e.dataTransfer.files[0]));
+  function setLoading(on) {
+    predictBtn.classList.toggle("loading", on);
+    predictBtn.disabled = on || !file;
+    chooseBtn.disabled = on;
+    predictText.textContent = on ? "Predicting..." : "Predict";
+  }
 
-  button.addEventListener("click", async () => {
-    if (!selectedFile) return;
-    button.disabled = true;
-    button.textContent = "Predicting...";
-    errorEl.textContent = "";
+  predictBtn.addEventListener("click", async () => {
+    if (!file) return;
+    hideError();
     result.style.display = "none";
+    setLoading(true);
 
-    const formData = new FormData();
-    formData.append("file", selectedFile);
+    const form = new FormData();
+    form.append("file", file);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 90000); // free servers can be slow to wake up
 
     try {
-      const res = await fetch(API_BASE + "/predict", { method: "POST", body: formData });
+      const res = await fetch(API_BASE + "/predict", { method: "POST", body: form, signal: controller.signal });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Prediction failed (" + res.status + ").");
-      showResult(data);
+      if (!res.ok) {
+        if (data.error) throw new Error(data.error);
+        if ([502, 503, 504].includes(res.status)) throw new Error("The server is starting up or busy. Please try again in a minute.");
+        throw new Error("Prediction failed (error " + res.status + "). Please try again.");
+      }
+      show(data);
     } catch (err) {
-      errorEl.textContent = err.message || "Could not reach the server.";
+      if (err.name === "AbortError") showError("The server took too long to respond. It may be waking up. Please try again.");
+      else if (err instanceof TypeError) showError("Cannot reach the server. Check your connection and try again.");
+      else showError(err.message);
     } finally {
-      button.disabled = false;
-      button.textContent = "Predict Image";
+      clearTimeout(timer);
+      setLoading(false);
     }
   });
 
-  function showResult(data) {
-    result.className = data.status;
-    document.getElementById("badge").textContent = BADGES[data.status] || data.status;
-    document.getElementById("resultTitle").textContent = data.label;
-    document.getElementById("resultMessage").textContent = data.message;
-    document.getElementById("label").textContent = cap(data.predicted_class || data.label);
-    document.getElementById("confidence").textContent = data.confidence;
-    document.getElementById("unknownScore").textContent = data.unknown_probability;
-
-    const list = document.getElementById("topPredictions");
-    list.innerHTML = "";
-    data.top_predictions.forEach(p => {
-      const row = document.createElement("div");
-      row.className = "bar-row";
-      const name = document.createElement("span");
-      name.textContent = cap(p["class"]);
-      const bar = document.createElement("div");
-      bar.className = "bar";
-      const fill = document.createElement("div");
-      fill.style.width = Math.max(p.confidence, 1) + "%";
-      bar.appendChild(fill);
-      const pct = document.createElement("span");
-      pct.className = "pct";
-      pct.textContent = p.confidence + "%";
-      row.append(name, bar, pct);
-      list.appendChild(row);
-    });
+  function show(data) {
+    const status = TAGS[data.status] ? data.status : "uncertain";
+    result.className = status;
+    document.getElementById("tag").textContent = TAGS[status];
+    document.getElementById("label").textContent = data.label;
+    document.getElementById("message").textContent = data.message || "";
+    document.getElementById("confidence").textContent = data.confidence + "%";
+    const bar = document.getElementById("confBar");
+    bar.style.width = "0";
     result.style.display = "block";
+    requestAnimationFrame(() => { bar.style.width = Math.min(data.confidence, 100) + "%"; });
   }
 </script>
 </body>
